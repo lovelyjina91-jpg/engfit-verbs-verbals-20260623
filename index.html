@@ -659,8 +659,8 @@
     else if(si > 0){ showSlide(si-1, true); }
   }
 
-  // 첫 화면
-  showSlide(0, false);
+  // 첫 화면: 표지는 로드되자마자 전부 보이게(빈 화면 방지)
+  showSlide(0, true);
 
   document.body.addEventListener('click', function(e){
     if(e.target && e.target.id === 'prevBtn') return;
@@ -673,9 +673,4 @@
     if(e.key==='ArrowRight' || e.key===' ' || e.key==='Enter' || e.key==='PageDown'){ e.preventDefault(); next(); }
     else if(e.key==='ArrowLeft' || e.key==='PageUp' || e.key==='Backspace'){ e.preventDefault(); prev(); }
     else if(e.key==='Home'){ e.preventDefault(); showSlide(0,false); }
-    else if(e.key==='End'){ e.preventDefault(); showSlide(slides.length-1,true); }
-  });
-})();
-</script>
-</body>
-</html>
+    else if(e.key==='End'){ e.preventDefault(); showSlid
