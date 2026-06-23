@@ -9,18 +9,18 @@
 <style>
   :root{
     --bg:#F4F7FC;
-    --ink:#16203A;          /* 본문 진한 네이비 */
-    --muted:#5A6B86;        /* 보조 설명 회색 */
+    --ink:#16203A;
+    --muted:#5A6B86;
     --line:#D6DEEC;
     --card:#FFFFFF;
-    --subj:#2563EB;         /* 주어 파랑 */
-    --verb:#E11D48;         /* 진짜 동사 빨강 */
-    --semi:#16A34A;         /* 준동사 초록(주인공) */
-    --obj:#7C3AED;          /* 목적어 보라 */
-    --comp:#EA580C;         /* 보어 주황 */
-    --conj:#0D9488;         /* 접속사 청록 */
-    --gold:#E8920A;         /* 강조/정답 골드 */
-    --navy:#1B2970;         /* 뼈대 박스 */
+    --subj:#2563EB;
+    --verb:#E11D48;
+    --semi:#16A34A;
+    --obj:#7C3AED;
+    --comp:#EA580C;
+    --conj:#0D9488;
+    --gold:#E8920A;
+    --navy:#1B2970;
     --shadow:0 10px 30px rgba(27,41,112,.10);
   }
   *{box-sizing:border-box;margin:0;padding:0;}
@@ -37,7 +37,6 @@
     user-select:none;
     cursor:pointer;
   }
-  /* ===== 무대 ===== */
   .stage{
     position:fixed; inset:0;
     display:flex; align-items:center; justify-content:center;
@@ -49,31 +48,13 @@
   }
   .slide.active{display:flex;}
 
-  /* ===== 헤더(로고) ===== */
-  .brand{
-    position:fixed; top:22px; left:30px; z-index:20;
-    display:flex; align-items:center; gap:10px;
-  }
-  .brand .mark{
-    width:34px;height:34px;border-radius:10px;
-    background:linear-gradient(135deg,var(--semi),#0EA968);
-    display:flex;align-items:center;justify-content:center;
-    color:#fff;font-weight:800;font-size:18px;box-shadow:var(--shadow);
-  }
+  .brand{position:fixed; top:22px; left:30px; z-index:20; display:flex; align-items:center; gap:10px;}
+  .brand .mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--semi),#0EA968);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px;box-shadow:var(--shadow);}
   .brand .name{font-weight:800;font-size:18px;color:var(--ink);letter-spacing:-.3px;}
   .brand .name small{display:block;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:1px;}
-  .chap{
-    position:fixed; top:24px; right:30px; z-index:20;
-    font-weight:700;font-size:14px;color:var(--muted);
-    background:#fff;border:1px solid var(--line);border-radius:999px;
-    padding:7px 16px;box-shadow:var(--shadow);
-  }
+  .chap{position:fixed; top:24px; right:30px; z-index:20; font-weight:700;font-size:14px;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 16px;box-shadow:var(--shadow);}
 
-  /* ===== 공통 텍스트 ===== */
-  .tag{
-    display:inline-block;font-weight:800;font-size:15px;letter-spacing:.5px;
-    color:var(--semi);background:#E7F8EE;border-radius:999px;padding:6px 16px;margin-bottom:22px;
-  }
+  .tag{display:inline-block;font-weight:800;font-size:15px;letter-spacing:.5px;color:var(--semi);background:#E7F8EE;border-radius:999px;padding:6px 16px;margin-bottom:22px;}
   .tag.b2{color:var(--subj);background:#E7EFFF;}
   .tag.b3{color:var(--obj);background:#F1E9FF;}
   .tag.b4{color:var(--comp);background:#FCEBDD;}
@@ -82,35 +63,22 @@
   .sub{font-size:clamp(19px,2.2vw,28px);color:var(--muted);font-weight:600;margin-top:18px;line-height:1.5;}
   .ko-line{font-size:clamp(22px,2.6vw,32px);font-weight:700;color:var(--ink);margin-bottom:6px;}
   .ko-line .q{color:var(--muted);font-weight:600;font-size:.82em;}
-  .point{
-    margin-top:26px;font-size:clamp(18px,2.1vw,26px);font-weight:700;color:var(--navy);
-    background:#fff;border:2px dashed var(--line);border-radius:16px;padding:16px 26px;line-height:1.5;
-    box-shadow:var(--shadow);
-  }
+  .point{margin-top:26px;font-size:clamp(18px,2.1vw,26px);font-weight:700;color:var(--navy);background:#fff;border:2px dashed var(--line);border-radius:16px;padding:16px 26px;line-height:1.5;box-shadow:var(--shadow);}
   .point .hl{color:var(--gold);}
   .point .gn{color:var(--semi);}
 
-  /* ===== 색칠 단어 ===== */
   .subj{color:var(--subj);} .verb{color:var(--verb);} .semi{color:var(--semi);}
   .obj{color:var(--obj);} .comp{color:var(--comp);} .conj{color:var(--conj);}
   b.gold{color:var(--gold);}
 
-  /* ===== 뼈대 박스 ===== */
   .skeleton{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center;margin:14px 0;}
-  .box{
-    font-weight:800;font-size:clamp(20px,2.4vw,30px);color:#fff;border-radius:14px;
-    padding:14px 26px;box-shadow:var(--shadow);
-  }
+  .box{font-weight:800;font-size:clamp(20px,2.4vw,30px);color:#fff;border-radius:14px;padding:14px 26px;box-shadow:var(--shadow);}
   .box.s{background:var(--subj);} .box.v{background:var(--verb);}
   .box.o{background:var(--obj);} .box.c{background:var(--comp);} .box.g{background:var(--semi);}
   .plus{font-size:clamp(24px,3vw,40px);font-weight:800;color:var(--muted);}
 
-  /* ===== chunk 카드 조립 ===== */
   .chunks{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:flex-start;margin:8px 0 4px;}
-  .ck{
-    background:var(--card);border-radius:18px;box-shadow:var(--shadow);
-    padding:16px 22px 14px;min-width:90px;border-top:6px solid var(--line);
-  }
+  .ck{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:16px 22px 14px;min-width:90px;border-top:6px solid var(--line);}
   .ck .en{font-size:clamp(24px,3vw,40px);font-weight:800;letter-spacing:-.5px;line-height:1.1;}
   .ck .role{display:block;font-size:13px;font-weight:800;letter-spacing:.5px;margin-top:8px;}
   .ck .hint{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-top:3px;}
@@ -122,15 +90,9 @@
   .ck.cx{border-top-color:var(--conj);} .ck.cx .en{color:var(--conj);} .ck.cx .role{color:var(--conj);}
   .ck.plain{border-top-color:var(--line);} .ck.plain .en{color:var(--ink);} .ck.plain .role{color:var(--muted);}
 
-  /* 완성 문장 바 */
-  .full{
-    margin-top:18px;background:linear-gradient(135deg,#10331F,#16A34A);
-    color:#fff;border-radius:18px;padding:20px 30px;box-shadow:var(--shadow);
-    font-size:clamp(22px,2.8vw,38px);font-weight:800;letter-spacing:-.4px;line-height:1.25;
-  }
+  .full{margin-top:18px;background:linear-gradient(135deg,#10331F,#16A34A);color:#fff;border-radius:18px;padding:20px 30px;box-shadow:var(--shadow);font-size:clamp(22px,2.8vw,38px);font-weight:800;letter-spacing:-.4px;line-height:1.25;}
   .full.navy{background:linear-gradient(135deg,#13204F,#2C44A8);}
 
-  /* ===== 비교(O/X) ===== */
   .cmp{display:flex;gap:22px;flex-wrap:wrap;justify-content:center;margin-top:10px;}
   .case{background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:22px 30px;min-width:300px;border:2px solid var(--line);}
   .case .label{font-size:34px;font-weight:900;line-height:1;}
@@ -140,31 +102,19 @@
   .case .why{font-size:15px;font-weight:600;color:var(--muted);margin-top:8px;}
   .strike{text-decoration:line-through;text-decoration-color:var(--verb);text-decoration-thickness:3px;}
 
-  /* ===== 동사 목록 칩 ===== */
   .verbset{display:flex;gap:10px 12px;flex-wrap:wrap;justify-content:center;max-width:1000px;margin:6px auto 0;}
-  .chip{
-    background:#fff;border:1.5px solid var(--line);border-radius:12px;
-    padding:10px 16px;font-size:clamp(16px,1.9vw,22px);font-weight:700;box-shadow:var(--shadow);
-  }
+  .chip{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 16px;font-size:clamp(16px,1.9vw,22px);font-weight:700;box-shadow:var(--shadow);}
   .chip .k{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-top:2px;}
   .chip.gn{border-color:#BBE9CC;color:var(--semi);}
   .chip.gd{border-color:#F3D7A6;color:var(--gold);}
 
-  /* ===== 빈칸 ===== */
   .blankline{font-size:clamp(26px,3.4vw,46px);font-weight:800;letter-spacing:-.5px;line-height:1.3;}
-  .blank{
-    display:inline-block;min-width:140px;border-bottom:5px solid var(--gold);
-    color:var(--gold);padding:0 12px;
-  }
+  .blank{display:inline-block;min-width:140px;border-bottom:5px solid var(--gold);color:var(--gold);padding:0 12px;}
   .think{font-size:clamp(20px,2.4vw,30px);color:var(--muted);font-weight:700;margin-top:18px;}
   .answer{color:var(--gold);}
 
-  /* ===== 드릴 ===== */
   .drill-wrap{display:flex;flex-direction:column;gap:12px;width:100%;max-width:1000px;margin-top:6px;}
-  .drill{
-    display:flex;align-items:center;gap:18px;background:#fff;border:1.5px solid var(--line);
-    border-radius:16px;padding:14px 22px;box-shadow:var(--shadow);text-align:left;
-  }
+  .drill{display:flex;align-items:center;gap:18px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px 22px;box-shadow:var(--shadow);text-align:left;}
   .drill .ko{flex:0 0 40%;font-size:clamp(16px,1.9vw,23px);font-weight:700;color:var(--ink);}
   .drill .arrow{color:var(--muted);font-weight:800;font-size:22px;}
   .drill .en{flex:1;font-size:clamp(17px,2vw,25px);font-weight:800;color:var(--ink);}
@@ -172,29 +122,23 @@
   .drill .en .v{color:var(--verb);}
   .drill .en .o{color:var(--obj);}
 
-  /* ===== 요약표 ===== */
   .summary{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:8px;}
   .scard{background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:22px 26px;min-width:230px;border-top:6px solid var(--semi);}
   .scard h3{font-size:22px;font-weight:800;color:var(--semi);margin-bottom:8px;}
   .scard p{font-size:18px;font-weight:600;color:var(--ink);line-height:1.5;}
 
-  /* ===== 등장 애니메이션 ===== */
   .r{opacity:0;transform:translateY(16px);transition:opacity .42s ease,transform .42s ease;}
   .r.on{opacity:1;transform:translateY(0);}
   .ck.r{transform:translateY(16px) scale(.96);}
   .ck.r.on{transform:translateY(0) scale(1);}
 
-  /* ===== 하단 진행 ===== */
   .foot{position:fixed;left:0;right:0;bottom:18px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:20;pointer-events:none;}
   .bar{width:min(560px,70vw);height:6px;background:#E2E8F4;border-radius:999px;overflow:hidden;}
   .bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--semi),var(--subj));transition:width .4s ease;}
   .hint{font-size:13px;font-weight:600;color:var(--muted);}
   .hint b{color:var(--ink);}
-  .prev{position:fixed;left:24px;bottom:40px;z-index:30;pointer-events:auto;
-    background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 14px;
-    font-weight:700;font-size:14px;color:var(--muted);box-shadow:var(--shadow);cursor:pointer;}
-  .partpill{position:fixed;left:50%;transform:translateX(-50%);top:22px;z-index:20;
-    font-weight:800;font-size:14px;color:#fff;background:var(--navy);border-radius:999px;padding:7px 18px;box-shadow:var(--shadow);}
+  .prev{position:fixed;left:24px;bottom:40px;z-index:30;pointer-events:auto;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 14px;font-weight:700;font-size:14px;color:var(--muted);box-shadow:var(--shadow);cursor:pointer;}
+  .partpill{position:fixed;left:50%;transform:translateX(-50%);top:22px;z-index:20;font-weight:800;font-size:14px;color:#fff;background:var(--navy);border-radius:999px;padding:7px 18px;box-shadow:var(--shadow);}
 </style>
 </head>
 <body>
@@ -208,7 +152,7 @@
 
 <div class="stage" id="stage">
 
-  <!-- ===================== 표지 ===================== -->
+  <!-- 표지 -->
   <section class="slide" data-part="시작">
     <div class="tag r">Chapter 04</div>
     <h1 class="r">동사와 준동사</h1>
@@ -216,7 +160,7 @@
     <p class="sub r" style="margin-top:30px;font-size:18px;">화면을 <b>클릭</b>하면 한 단계씩 진행돼요 · 중1~2 선행용</p>
   </section>
 
-  <!-- ===================== PART 1 : 핵심 ===================== -->
+  <!-- PART 1 -->
   <section class="slide" data-part="1. 동사 vs 준동사">
     <div class="tag r">핵심 개념</div>
     <h2 class="r">한 개의 절엔<br><span class="subj">주어 1개</span> + <span class="verb">동사 1개</span></h2>
@@ -260,7 +204,6 @@
     </div>
   </section>
 
-  <!-- 뼈대 -->
   <section class="slide" data-part="1. 동사 vs 준동사">
     <div class="tag r">뼈대 잡기</div>
     <h2 class="r">문장 공식을 색으로 기억!</h2>
@@ -274,7 +217,6 @@
     <p class="sub r"><span class="subj">파랑=주어</span> · <span class="verb">빨강=진짜 동사</span> · <span class="semi">초록=준동사</span><br>이 색으로 문장을 조립해 볼게요!</p>
   </section>
 
-  <!-- 조립 시연 1 -->
   <section class="slide" data-part="1. 동사 vs 준동사">
     <div class="tag r">조립 시연 ①</div>
     <p class="ko-line r">나는 친구를 <span class="q">만나려고</span> 카페에 갔다.</p>
@@ -288,7 +230,6 @@
     <div class="point r">동사는 <span class="hl">went</span> 하나! '만나려고'는 동사가 아니라 <span class="gn">to meet</span>(준동사)로.</div>
   </section>
 
-  <!-- 조립 시연 2 -->
   <section class="slide" data-part="1. 동사 vs 준동사">
     <div class="tag r">조립 시연 ②</div>
     <p class="ko-line r">그녀는 배달 음식을 <span class="q">시키려고</span> 앱을 열었다.</p>
@@ -302,7 +243,6 @@
     <div class="point r">동사는 <span class="hl">opened</span> 하나! '시키려고' = <span class="gn">to order</span> (준동사).</div>
   </section>
 
-  <!-- 조립 시연 3 -->
   <section class="slide" data-part="1. 동사 vs 준동사">
     <div class="tag r">조립 시연 ③</div>
     <p class="ko-line r">나는 K-pop을 <span class="q">들으려고</span> 이어폰을 꼈다.</p>
@@ -316,7 +256,6 @@
     <div class="point r">패턴이 보이죠? <span class="hl">동사 하나 + 준동사(to-V)</span>. 단어만 바뀔 뿐!</div>
   </section>
 
-  <!-- 빈칸 도전 1 -->
   <section class="slide" data-part="1. 동사 vs 준동사">
     <div class="tag r">빈칸 도전 🎯</div>
     <p class="ko-line r">그는 간식을 <span class="q">찾으려고</span> 냉장고를 열었다.</p>
@@ -326,7 +265,7 @@
     <div class="point r">동사가 이미 있으니 추가 동사는 <span class="gn">준동사 to find</span>!</div>
   </section>
 
-  <!-- ===================== PART 2 : 문형 ===================== -->
+  <!-- PART 2 -->
   <section class="slide" data-part="2. 5문형">
     <div class="tag b2 r">문형(文型)</div>
     <h2 class="r">동사는 '뒤에 뭐가 필요한지'로<br>5가지 문형이 돼요</h2>
@@ -373,7 +312,7 @@
     <div class="point r">목적격보어는 <span class="hl">목적어가 어떤지</span>를 설명 (여기서 준동사가 자주 등장!)</div>
   </section>
 
-  <!-- ===================== PART 3 : 보어 자리 ===================== -->
+  <!-- PART 3 -->
   <section class="slide" data-part="3. 보어 자리">
     <div class="tag b4 r">Point 02</div>
     <h2 class="r">보어 자리엔<br><span class="comp">형용사 ⭕</span> / 부사 ❌</h2>
@@ -444,7 +383,7 @@
     </div>
   </section>
 
-  <!-- ===================== PART 4 : 목적격보어 ===================== -->
+  <!-- PART 4 -->
   <section class="slide" data-part="4. 목적격보어">
     <div class="tag b3 r">Point 03</div>
     <h2 class="r">동사마다 <span class="semi">목적격보어 모양</span>이<br>달라요</h2>
@@ -501,7 +440,6 @@
     <div class="point r">내 머리·내 폰이 직접 자르거나 고친 게 아니죠? <span class="hl">'당하는' 입장 → p.p.</span></div>
   </section>
 
-  <!-- 빈칸 도전 2 -->
   <section class="slide" data-part="4. 목적격보어">
     <div class="tag b3 r">빈칸 도전 🎯</div>
     <p class="ko-line r">선생님이 우리에게 교실을 <span class="q">청소하게 시켰다.</span></p>
@@ -523,7 +461,7 @@
     </div>
   </section>
 
-  <!-- ===================== PART 5 : 대동사 ===================== -->
+  <!-- PART 5 -->
   <section class="slide" data-part="5. 대동사">
     <div class="tag r" style="color:#0D9488;background:#DBF4F0;">Point 04</div>
     <h2 class="r">같은 동사 반복하기 싫을 때<br><span class="conj">do / be / 조동사</span>로 대신!</h2>
@@ -552,7 +490,7 @@
     <div class="point r">일반동사 → <span class="hl">do/does/did</span>. (be ❌)</div>
   </section>
 
-  <!-- ===================== PART 6 : 가목적어 it ===================== -->
+  <!-- PART 6 -->
   <section class="slide" data-part="6. 가목적어 it">
     <div class="tag b3 r">한 걸음 더</div>
     <h2 class="r" style="font-size:clamp(24px,3vw,40px);">make / find / think + <b class="gold">it</b><br>+ 형용사 + <span class="semi">to-V</span></h2>
@@ -580,7 +518,7 @@
     <div class="point r">made + <span class="hl">it</span> + possible + <span class="gn">to study anywhere</span></div>
   </section>
 
-  <!-- ===================== PART 7 : 종합 드릴 ===================== -->
+  <!-- PART 7 -->
   <section class="slide" data-part="7. 종합 드릴">
     <div class="tag r">종합 드릴 🔥</div>
     <h2 class="r" style="font-size:clamp(24px,3vw,38px);">배운 거 한 번에 — 리듬 타기!</h2>
@@ -600,7 +538,7 @@
     </div>
   </section>
 
-  <!-- ===================== 마무리 ===================== -->
+  <!-- 마무리 -->
   <section class="slide" data-part="마무리">
     <div class="tag r">오늘은 이거 하나만!</div>
     <h1 class="r" style="font-size:clamp(30px,4.6vw,60px);">한 절엔 <span class="verb">동사 하나</span>.<br>더 필요하면 <span class="semi">준동사</span>로 변신!</h1>
@@ -631,7 +569,6 @@
 
   function paint(){
     partpill.textContent = slides[si].getAttribute('data-part') || '';
-    // 진행률: 슬라이드 진행 + 현재 슬라이드 내부 reveal 비율
     var rs = reveals(slides[si]);
     var inner = rs.length ? (ri/rs.length) : 1;
     var pct = ((si + inner) / slides.length) * 100;
@@ -673,4 +610,9 @@
     if(e.key==='ArrowRight' || e.key===' ' || e.key==='Enter' || e.key==='PageDown'){ e.preventDefault(); next(); }
     else if(e.key==='ArrowLeft' || e.key==='PageUp' || e.key==='Backspace'){ e.preventDefault(); prev(); }
     else if(e.key==='Home'){ e.preventDefault(); showSlide(0,false); }
-    else if(e.key==='End'){ e.preventDefault(); showSlid
+    else if(e.key==='End'){ e.preventDefault(); showSlide(slides.length-1,true); }
+  });
+})();
+</script>
+</body>
+</html>
