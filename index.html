@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>동사와 준동사 — 영핏영어</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+<style>
+  :root{
+    --bg:#F4F7FC;
+    --ink:#16203A;          /* 본문 진한 네이비 */
+    --muted:#5A6B86;        /* 보조 설명 회색 */
+    --line:#D6DEEC;
+    --card:#FFFFFF;
+    --subj:#2563EB;         /* 주어 파랑 */
+    --verb:#E11D48;         /* 진짜 동사 빨강 */
+    --semi:#16A34A;         /* 준동사 초록(주인공) */
+    --obj:#7C3AED;          /* 목적어 보라 */
+    --comp:#EA580C;         /* 보어 주황 */
+    --conj:#0D9488;         /* 접속사 청록 */
+    --gold:#E8920A;         /* 강조/정답 골드 */
+    --navy:#1B2970;         /* 뼈대 박스 */
+    --shadow:0 10px 30px rgba(27,41,112,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+    background:
+      radial-gradient(1200px 700px at 85% -10%, #EAF1FF 0%, rgba(234,241,255,0) 60%),
+      radial-gradient(900px 600px at 0% 110%, #E9FBF1 0%, rgba(233,251,241,0) 55%),
+      var(--bg);
+    color:var(--ink);
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+    user-select:none;
+    cursor:pointer;
+  }
+  /* ===== 무대 ===== */
+  .stage{
+    position:fixed; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    padding:4.5vh 5vw 8vh;
+  }
+  .slide{
+    display:none; width:100%; max-width:1180px;
+    text-align:center; align-items:center; flex-direction:column;
+  }
+  .slide.active{display:flex;}
+
+  /* ===== 헤더(로고) ===== */
+  .brand{
+    position:fixed; top:22px; left:30px; z-index:20;
+    display:flex; align-items:center; gap:10px;
+  }
+  .brand .mark{
+    width:34px;height:34px;border-radius:10px;
+    background:linear-gradient(135deg,var(--semi),#0EA968);
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-weight:800;font-size:18px;box-shadow:var(--shadow);
+  }
+  .brand .name{font-weight:800;font-size:18px;color:var(--ink);letter-spacing:-.3px;}
+  .brand .name small{display:block;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:1px;}
+  .chap{
+    position:fixed; top:24px; right:30px; z-index:20;
+    font-weight:700;font-size:14px;color:var(--muted);
+    background:#fff;border:1px solid var(--line);border-radius:999px;
+    padding:7px 16px;box-shadow:var(--shadow);
+  }
+
+  /* ===== 공통 텍스트 ===== */
+  .tag{
+    display:inline-block;font-weight:800;font-size:15px;letter-spacing:.5px;
+    color:var(--semi);background:#E7F8EE;border-radius:999px;padding:6px 16px;margin-bottom:22px;
+  }
+  .tag.b2{color:var(--subj);background:#E7EFFF;}
+  .tag.b3{color:var(--obj);background:#F1E9FF;}
+  .tag.b4{color:var(--comp);background:#FCEBDD;}
+  h1{font-size:clamp(38px,5.6vw,72px);line-height:1.12;letter-spacing:-1.2px;font-weight:800;}
+  h2{font-size:clamp(30px,4.2vw,52px);line-height:1.18;letter-spacing:-.8px;font-weight:800;}
+  .sub{font-size:clamp(19px,2.2vw,28px);color:var(--muted);font-weight:600;margin-top:18px;line-height:1.5;}
+  .ko-line{font-size:clamp(22px,2.6vw,32px);font-weight:700;color:var(--ink);margin-bottom:6px;}
+  .ko-line .q{color:var(--muted);font-weight:600;font-size:.82em;}
+  .point{
+    margin-top:26px;font-size:clamp(18px,2.1vw,26px);font-weight:700;color:var(--navy);
+    background:#fff;border:2px dashed var(--line);border-radius:16px;padding:16px 26px;line-height:1.5;
+    box-shadow:var(--shadow);
+  }
+  .point .hl{color:var(--gold);}
+  .point .gn{color:var(--semi);}
+
+  /* ===== 색칠 단어 ===== */
+  .subj{color:var(--subj);} .verb{color:var(--verb);} .semi{color:var(--semi);}
+  .obj{color:var(--obj);} .comp{color:var(--comp);} .conj{color:var(--conj);}
+  b.gold{color:var(--gold);}
+
+  /* ===== 뼈대 박스 ===== */
+  .skeleton{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center;margin:14px 0;}
+  .box{
+    font-weight:800;font-size:clamp(20px,2.4vw,30px);color:#fff;border-radius:14px;
+    padding:14px 26px;box-shadow:var(--shadow);
+  }
+  .box.s{background:var(--subj);} .box.v{background:var(--verb);}
+  .box.o{background:var(--obj);} .box.c{background:var(--comp);} .box.g{background:var(--semi);}
+  .plus{font-size:clamp(24px,3vw,40px);font-weight:800;color:var(--muted);}
+
+  /* ===== chunk 카드 조립 ===== */
+  .chunks{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:flex-start;margin:8px 0 4px;}
+  .ck{
+    background:var(--card);border-radius:18px;box-shadow:var(--shadow);
+    padding:16px 22px 14px;min-width:90px;border-top:6px solid var(--line);
+  }
+  .ck .en{font-size:clamp(24px,3vw,40px);font-weight:800;letter-spacing:-.5px;line-height:1.1;}
+  .ck .role{display:block;font-size:13px;font-weight:800;letter-spacing:.5px;margin-top:8px;}
+  .ck .hint{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-top:3px;}
+  .ck.cs{border-top-color:var(--subj);} .ck.cs .en{color:var(--subj);} .ck.cs .role{color:var(--subj);}
+  .ck.cv{border-top-color:var(--verb);} .ck.cv .en{color:var(--verb);} .ck.cv .role{color:var(--verb);}
+  .ck.cg{border-top-color:var(--semi);} .ck.cg .en{color:var(--semi);} .ck.cg .role{color:var(--semi);}
+  .ck.co{border-top-color:var(--obj);}  .ck.co .en{color:var(--obj);}  .ck.co .role{color:var(--obj);}
+  .ck.cc{border-top-color:var(--comp);} .ck.cc .en{color:var(--comp);} .ck.cc .role{color:var(--comp);}
+  .ck.cx{border-top-color:var(--conj);} .ck.cx .en{color:var(--conj);} .ck.cx .role{color:var(--conj);}
+  .ck.plain{border-top-color:var(--line);} .ck.plain .en{color:var(--ink);} .ck.plain .role{color:var(--muted);}
+
+  /* 완성 문장 바 */
+  .full{
+    margin-top:18px;background:linear-gradient(135deg,#10331F,#16A34A);
+    color:#fff;border-radius:18px;padding:20px 30px;box-shadow:var(--shadow);
+    font-size:clamp(22px,2.8vw,38px);font-weight:800;letter-spacing:-.4px;line-height:1.25;
+  }
+  .full.navy{background:linear-gradient(135deg,#13204F,#2C44A8);}
+
+  /* ===== 비교(O/X) ===== */
+  .cmp{display:flex;gap:22px;flex-wrap:wrap;justify-content:center;margin-top:10px;}
+  .case{background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:22px 30px;min-width:300px;border:2px solid var(--line);}
+  .case .label{font-size:34px;font-weight:900;line-height:1;}
+  .case.ok{border-color:#BBE9CC;} .case.ok .label{color:var(--semi);}
+  .case.no{border-color:#F4C7CF;} .case.no .label{color:var(--verb);}
+  .case .txt{font-size:clamp(20px,2.3vw,30px);font-weight:700;margin-top:10px;line-height:1.3;}
+  .case .why{font-size:15px;font-weight:600;color:var(--muted);margin-top:8px;}
+  .strike{text-decoration:line-through;text-decoration-color:var(--verb);text-decoration-thickness:3px;}
+
+  /* ===== 동사 목록 칩 ===== */
+  .verbset{display:flex;gap:10px 12px;flex-wrap:wrap;justify-content:center;max-width:1000px;margin:6px auto 0;}
+  .chip{
+    background:#fff;border:1.5px solid var(--line);border-radius:12px;
+    padding:10px 16px;font-size:clamp(16px,1.9vw,22px);font-weight:700;box-shadow:var(--shadow);
+  }
+  .chip .k{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-top:2px;}
+  .chip.gn{border-color:#BBE9CC;color:var(--semi);}
+  .chip.gd{border-color:#F3D7A6;color:var(--gold);}
+
+  /* ===== 빈칸 ===== */
+  .blankline{font-size:clamp(26px,3.4vw,46px);font-weight:800;letter-spacing:-.5px;line-height:1.3;}
+  .blank{
+    display:inline-block;min-width:140px;border-bottom:5px solid var(--gold);
+    color:var(--gold);padding:0 12px;
+  }
+  .think{font-size:clamp(20px,2.4vw,30px);color:var(--muted);font-weight:700;margin-top:18px;}
+  .answer{color:var(--gold);}
+
+  /* ===== 드릴 ===== */
+  .drill-wrap{display:flex;flex-direction:column;gap:12px;width:100%;max-width:1000px;margin-top:6px;}
+  .drill{
+    display:flex;align-items:center;gap:18px;background:#fff;border:1.5px solid var(--line);
+    border-radius:16px;padding:14px 22px;box-shadow:var(--shadow);text-align:left;
+  }
+  .drill .ko{flex:0 0 40%;font-size:clamp(16px,1.9vw,23px);font-weight:700;color:var(--ink);}
+  .drill .arrow{color:var(--muted);font-weight:800;font-size:22px;}
+  .drill .en{flex:1;font-size:clamp(17px,2vw,25px);font-weight:800;color:var(--ink);}
+  .drill .en .k{color:var(--semi);}
+  .drill .en .v{color:var(--verb);}
+  .drill .en .o{color:var(--obj);}
+
+  /* ===== 요약표 ===== */
+  .summary{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:8px;}
+  .scard{background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:22px 26px;min-width:230px;border-top:6px solid var(--semi);}
+  .scard h3{font-size:22px;font-weight:800;color:var(--semi);margin-bottom:8px;}
+  .scard p{font-size:18px;font-weight:600;color:var(--ink);line-height:1.5;}
+
+  /* ===== 등장 애니메이션 ===== */
+  .r{opacity:0;transform:translateY(16px);transition:opacity .42s ease,transform .42s ease;}
+  .r.on{opacity:1;transform:translateY(0);}
+  .ck.r{transform:translateY(16px) scale(.96);}
+  .ck.r.on{transform:translateY(0) scale(1);}
+
+  /* ===== 하단 진행 ===== */
+  .foot{position:fixed;left:0;right:0;bottom:18px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:20;pointer-events:none;}
+  .bar{width:min(560px,70vw);height:6px;background:#E2E8F4;border-radius:999px;overflow:hidden;}
+  .bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--semi),var(--subj));transition:width .4s ease;}
+  .hint{font-size:13px;font-weight:600;color:var(--muted);}
+  .hint b{color:var(--ink);}
+  .prev{position:fixed;left:24px;bottom:40px;z-index:30;pointer-events:auto;
+    background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 14px;
+    font-weight:700;font-size:14px;color:var(--muted);box-shadow:var(--shadow);cursor:pointer;}
+  .partpill{position:fixed;left:50%;transform:translateX(-50%);top:22px;z-index:20;
+    font-weight:800;font-size:14px;color:#fff;background:var(--navy);border-radius:999px;padding:7px 18px;box-shadow:var(--shadow);}
+</style>
+</head>
+<body>
+
+<div class="brand">
+  <div class="mark">英</div>
+  <div class="name">영핏영어<small>ENGFIT · 지나티처</small></div>
+</div>
+<div class="chap">Chapter 04 · 동사와 준동사</div>
+<div class="partpill" id="partpill">시작</div>
+
+<div class="stage" id="stage">
+
+  <!-- ===================== 표지 ===================== -->
+  <section class="slide" data-part="시작">
+    <div class="tag r">Chapter 04</div>
+    <h1 class="r">동사와 준동사</h1>
+    <p class="sub r">한 문장(절)에 진짜 <span class="verb">동사</span>는 딱 <b>하나</b>!<br>나머지 동사는 <span class="semi">준동사</span>로 변신합니다 ✨</p>
+    <p class="sub r" style="margin-top:30px;font-size:18px;">화면을 <b>클릭</b>하면 한 단계씩 진행돼요 · 중1~2 선행용</p>
+  </section>
+
+  <!-- ===================== PART 1 : 핵심 ===================== -->
+  <section class="slide" data-part="1. 동사 vs 준동사">
+    <div class="tag r">핵심 개념</div>
+    <h2 class="r">한 개의 절엔<br><span class="subj">주어 1개</span> + <span class="verb">동사 1개</span></h2>
+    <p class="sub r">'동사'는 주어의 <b>행동·상태</b>를 나타내는 진짜 핵심 단어.<br>한 절(주어+동사 한 덩어리)에는 동사가 <b>딱 하나만</b> 들어가요.</p>
+  </section>
+
+  <section class="slide" data-part="1. 동사 vs 준동사">
+    <div class="tag r">왜?</div>
+    <h2 class="r">동사 두 개를 그냥 나란히? <span class="verb">❌</span></h2>
+    <div class="cmp" style="margin-top:24px;">
+      <div class="case no r">
+        <div class="label">✕</div>
+        <div class="txt">I <span class="strike">opened</span> YouTube <span class="strike">watched</span> a video.</div>
+        <div class="why">동사(opened·watched)가 접속사 없이 그냥 붙음 → 틀림</div>
+      </div>
+    </div>
+    <p class="sub r">고치는 방법은 <b>딱 두 가지!</b></p>
+    <div class="cmp">
+      <div class="case ok r">
+        <div class="label">①</div>
+        <div class="txt">I opened YouTube <span class="conj">and</span> <span class="verb">watched</span> a video.</div>
+        <div class="why">접속사 and로 연결 → 동사 2개 OK</div>
+      </div>
+      <div class="case ok r">
+        <div class="label">②</div>
+        <div class="txt">I opened YouTube <span class="semi">to watch</span> a video.</div>
+        <div class="why">하나를 준동사(to watch)로 변신 → 동사는 opened 하나</div>
+      </div>
+    </div>
+    <div class="point r"><span class="hl">접속사·관계사 개수 = 동사 개수 − 1</span></div>
+  </section>
+
+  <section class="slide" data-part="1. 동사 vs 준동사">
+    <div class="tag r">준동사란?</div>
+    <h2 class="r">동사에서 나왔지만<br><span class="semi">동사 역할은 안 하는</span> 변신 동사</h2>
+    <p class="sub r">문장에 동사가 이미 있으면, 추가되는 동사는 무조건 이 3가지 모습 중 하나로!</p>
+    <div class="chunks" style="margin-top:18px;">
+      <div class="ck cg r"><span class="en">to + 동사</span><span class="role">to부정사</span><span class="hint">to watch, to play</span></div>
+      <div class="ck cg r"><span class="en">동사 + ing</span><span class="role">동명사·분사</span><span class="hint">watching, playing</span></div>
+      <div class="ck cg r"><span class="en">동사 + p.p.</span><span class="role">과거분사</span><span class="hint">watched, broken</span></div>
+    </div>
+  </section>
+
+  <!-- 뼈대 -->
+  <section class="slide" data-part="1. 동사 vs 준동사">
+    <div class="tag r">뼈대 잡기</div>
+    <h2 class="r">문장 공식을 색으로 기억!</h2>
+    <div class="skeleton" style="margin-top:26px;">
+      <div class="box s r">주어</div>
+      <div class="plus r">+</div>
+      <div class="box v r">동사</div>
+      <div class="plus r">+</div>
+      <div class="box g r">준동사</div>
+    </div>
+    <p class="sub r"><span class="subj">파랑=주어</span> · <span class="verb">빨강=진짜 동사</span> · <span class="semi">초록=준동사</span><br>이 색으로 문장을 조립해 볼게요!</p>
+  </section>
+
+  <!-- 조립 시연 1 -->
+  <section class="slide" data-part="1. 동사 vs 준동사">
+    <div class="tag r">조립 시연 ①</div>
+    <p class="ko-line r">나는 친구를 <span class="q">만나려고</span> 카페에 갔다.</p>
+    <div class="chunks">
+      <div class="ck cs r"><span class="en">I</span><span class="role">주어</span><span class="hint">나는</span></div>
+      <div class="ck cv r"><span class="en">went</span><span class="role">동사</span><span class="hint">갔다</span></div>
+      <div class="ck plain r"><span class="en">to the cafe</span><span class="role">장소</span><span class="hint">카페에</span></div>
+      <div class="ck cg r"><span class="en">to meet my friend</span><span class="role">준동사</span><span class="hint">만나려고</span></div>
+    </div>
+    <div class="full r">I went to the cafe to meet my friend.</div>
+    <div class="point r">동사는 <span class="hl">went</span> 하나! '만나려고'는 동사가 아니라 <span class="gn">to meet</span>(준동사)로.</div>
+  </section>
+
+  <!-- 조립 시연 2 -->
+  <section class="slide" data-part="1. 동사 vs 준동사">
+    <div class="tag r">조립 시연 ②</div>
+    <p class="ko-line r">그녀는 배달 음식을 <span class="q">시키려고</span> 앱을 열었다.</p>
+    <div class="chunks">
+      <div class="ck cs r"><span class="en">She</span><span class="role">주어</span><span class="hint">그녀는</span></div>
+      <div class="ck cv r"><span class="en">opened</span><span class="role">동사</span><span class="hint">열었다</span></div>
+      <div class="ck co r"><span class="en">the app</span><span class="role">목적어</span><span class="hint">앱을</span></div>
+      <div class="ck cg r"><span class="en">to order delivery food</span><span class="role">준동사</span><span class="hint">시키려고</span></div>
+    </div>
+    <div class="full r">She opened the app to order delivery food.</div>
+    <div class="point r">동사는 <span class="hl">opened</span> 하나! '시키려고' = <span class="gn">to order</span> (준동사).</div>
+  </section>
+
+  <!-- 조립 시연 3 -->
+  <section class="slide" data-part="1. 동사 vs 준동사">
+    <div class="tag r">조립 시연 ③</div>
+    <p class="ko-line r">나는 K-pop을 <span class="q">들으려고</span> 이어폰을 꼈다.</p>
+    <div class="chunks">
+      <div class="ck cs r"><span class="en">I</span><span class="role">주어</span><span class="hint">나는</span></div>
+      <div class="ck cv r"><span class="en">put in</span><span class="role">동사</span><span class="hint">꼈다</span></div>
+      <div class="ck co r"><span class="en">my earphones</span><span class="role">목적어</span><span class="hint">이어폰을</span></div>
+      <div class="ck cg r"><span class="en">to listen to K-pop</span><span class="role">준동사</span><span class="hint">들으려고</span></div>
+    </div>
+    <div class="full r">I put in my earphones to listen to K-pop.</div>
+    <div class="point r">패턴이 보이죠? <span class="hl">동사 하나 + 준동사(to-V)</span>. 단어만 바뀔 뿐!</div>
+  </section>
+
+  <!-- 빈칸 도전 1 -->
+  <section class="slide" data-part="1. 동사 vs 준동사">
+    <div class="tag r">빈칸 도전 🎯</div>
+    <p class="ko-line r">그는 간식을 <span class="q">찾으려고</span> 냉장고를 열었다.</p>
+    <p class="blankline r">He opened the fridge <span class="blank">______</span> a snack.</p>
+    <p class="think r">💭 동사 opened가 이미 있어요. '찾으려고'는 어떤 모습?</p>
+    <p class="blankline r" style="margin-top:14px;">정답 → <span class="answer">to find</span></p>
+    <div class="point r">동사가 이미 있으니 추가 동사는 <span class="gn">준동사 to find</span>!</div>
+  </section>
+
+  <!-- ===================== PART 2 : 문형 ===================== -->
+  <section class="slide" data-part="2. 5문형">
+    <div class="tag b2 r">문형(文型)</div>
+    <h2 class="r">동사는 '뒤에 뭐가 필요한지'로<br>5가지 문형이 돼요</h2>
+    <p class="sub r">SV · SVC · SVO · SVOO · SVOC<br>하나씩 가볍게 볼게요!</p>
+  </section>
+
+  <section class="slide" data-part="2. 5문형">
+    <div class="tag b2 r">① SV</div>
+    <h2 class="r"><span class="subj">주어</span> + <span class="verb">동사</span> 만으로 끝!</h2>
+    <div class="chunks" style="margin-top:18px;">
+      <div class="ck plain r"><span class="en">My phone died.</span><span class="hint">폰이 꺼졌다</span></div>
+      <div class="ck plain r"><span class="en">The sun rose.</span><span class="hint">해가 떴다</span></div>
+    </div>
+    <div class="point r">목적어·보어 없이도 뜻이 완전한 동사 = <span class="hl">자동사</span></div>
+  </section>
+
+  <section class="slide" data-part="2. 5문형">
+    <div class="tag b2 r">② SVC</div>
+    <h2 class="r"><span class="subj">주어</span> + <span class="verb">동사</span> + <span class="comp">보어</span></h2>
+    <div class="chunks" style="margin-top:18px;">
+      <div class="ck plain r"><span class="en">He became <span class="comp">a YouTuber</span>.</span><span class="hint">유튜버가 되었다 (명사 보어)</span></div>
+      <div class="ck plain r"><span class="en">This pizza looks <span class="comp">delicious</span>.</span><span class="hint">맛있어 보인다 (형용사 보어)</span></div>
+    </div>
+    <div class="point r">보어는 <span class="hl">주어가 어떤지</span>를 설명해 줘요 (= 주격보어)</div>
+  </section>
+
+  <section class="slide" data-part="2. 5문형">
+    <div class="tag b2 r">③ SVO / ④ SVOO</div>
+    <h2 class="r"><span class="verb">동사</span> 뒤에 <span class="obj">목적어</span></h2>
+    <div class="chunks" style="margin-top:18px;">
+      <div class="ck plain r"><span class="en">I finished <span class="obj">my homework</span>.</span><span class="hint">SVO · 목적어 1개</span></div>
+      <div class="ck plain r"><span class="en">She gave <span class="obj">me</span> <span class="obj">her charger</span>.</span><span class="hint">SVOO · 목적어 2개 (나에게 / 충전기를)</span></div>
+    </div>
+    <div class="point r">'~을/~를'(목적어)이 있어야 뜻이 완전한 동사 = <span class="hl">타동사</span></div>
+  </section>
+
+  <section class="slide" data-part="2. 5문형">
+    <div class="tag b2 r">⑤ SVOC</div>
+    <h2 class="r"><span class="obj">목적어</span> + <span class="comp">목적격보어</span>까지!</h2>
+    <div class="chunks" style="margin-top:18px;">
+      <div class="ck plain r"><span class="en">The meme made <span class="obj">me</span> <span class="comp">happy</span>.</span><span class="hint">그 짤이 나를 행복하게 만들었다</span></div>
+      <div class="ck plain r"><span class="en">We call <span class="obj">him</span> <span class="comp">the GOAT</span>.</span><span class="hint">우린 그를 GOAT라고 부른다</span></div>
+    </div>
+    <div class="point r">목적격보어는 <span class="hl">목적어가 어떤지</span>를 설명 (여기서 준동사가 자주 등장!)</div>
+  </section>
+
+  <!-- ===================== PART 3 : 보어 자리 ===================== -->
+  <section class="slide" data-part="3. 보어 자리">
+    <div class="tag b4 r">Point 02</div>
+    <h2 class="r">보어 자리엔<br><span class="comp">형용사 ⭕</span> / 부사 ❌</h2>
+    <p class="sub r">be동사·감각동사·변화동사 뒤 보어 자리에는<br><b>부사</b>가 아니라 <b>형용사</b>를 써요.</p>
+  </section>
+
+  <section class="slide" data-part="3. 보어 자리">
+    <div class="tag b4 r">비교해 보기</div>
+    <div class="cmp" style="margin-top:18px;">
+      <div class="case ok r">
+        <div class="label">⭕</div>
+        <div class="txt">This song sounds <span class="comp">good</span>.</div>
+        <div class="why">감각동사 sound + 형용사 good</div>
+      </div>
+      <div class="case no r">
+        <div class="label">✕</div>
+        <div class="txt">This song sounds <span class="strike">well</span>.</div>
+        <div class="why">부사 well은 보어 자리에 못 와요</div>
+      </div>
+    </div>
+    <div class="cmp">
+      <div class="case ok r">
+        <div class="label">⭕</div>
+        <div class="txt">My eyes feel <span class="comp">heavy</span>.</div>
+        <div class="why">눈이 (졸려서) 무겁게 느껴진다</div>
+      </div>
+      <div class="case no r">
+        <div class="label">✕</div>
+        <div class="txt">My eyes feel <span class="strike">heavily</span>.</div>
+        <div class="why">부사 heavily ❌</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-part="3. 보어 자리">
+    <div class="tag b4 r">형용사 보어를 부르는 동사들</div>
+    <h2 class="r" style="font-size:clamp(24px,3vw,38px);">이 동사들 뒤엔 <span class="comp">형용사</span>!</h2>
+    <div class="verbset" style="margin-top:18px;">
+      <div class="chip r">be <span class="k">~이다</span></div>
+      <div class="chip r">keep / stay / remain <span class="k">~인 채로 있다</span></div>
+      <div class="chip r">become / get / grow / turn <span class="k">~가 되다(변화)</span></div>
+      <div class="chip r">seem / appear <span class="k">~인 것 같다</span></div>
+      <div class="chip r">look / feel / sound / taste / smell <span class="k">감각동사</span></div>
+    </div>
+    <div class="point r">감각동사 5개 <span class="hl">look·feel·sound·taste·smell</span>은 시험 단골!</div>
+  </section>
+
+  <section class="slide" data-part="3. 보어 자리">
+    <div class="tag b4 r">조립 시연</div>
+    <p class="ko-line r">오늘 급식이 <span class="q">맛있어 보였다.</span></p>
+    <div class="chunks">
+      <div class="ck cs r"><span class="en">The school lunch</span><span class="role">주어</span><span class="hint">급식이</span></div>
+      <div class="ck cv r"><span class="en">looked</span><span class="role">동사</span><span class="hint">~해 보였다</span></div>
+      <div class="ck cc r"><span class="en">delicious</span><span class="role">보어(형용사)</span><span class="hint">맛있는</span></div>
+    </div>
+    <div class="full navy r">The school lunch looked delicious.</div>
+    <div class="point r">looked 뒤에 부사(deliciously) ❌ → <span class="hl">형용사 delicious ⭕</span></div>
+  </section>
+
+  <section class="slide" data-part="3. 보어 자리">
+    <div class="tag b4 r">연속 드릴 — 형용사 고르기</div>
+    <div class="drill-wrap">
+      <div class="drill r"><div class="ko">졸려서 눈이 무거워.</div><div class="arrow">→</div><div class="en r">My eyes feel <span class="o">heavy</span>.</div></div>
+      <div class="drill r"><div class="ko">모두 조용히 있었다.</div><div class="arrow">→</div><div class="en r">Everyone stayed <span class="o">quiet</span>.</div></div>
+      <div class="drill r"><div class="ko">이 우유 맛이 이상해.</div><div class="arrow">→</div><div class="en r">This milk tastes <span class="o">weird</span>.</div></div>
+      <div class="drill r"><div class="ko">그는 오늘 피곤해 보여.</div><div class="arrow">→</div><div class="en r">He looks <span class="o">tired</span> today.</div></div>
+      <div class="drill r"><div class="ko">내 방을 깨끗하게 유지해.</div><div class="arrow">→</div><div class="en r">I keep my room <span class="o">clean</span>.</div></div>
+    </div>
+  </section>
+
+  <!-- ===================== PART 4 : 목적격보어 ===================== -->
+  <section class="slide" data-part="4. 목적격보어">
+    <div class="tag b3 r">Point 03</div>
+    <h2 class="r">동사마다 <span class="semi">목적격보어 모양</span>이<br>달라요</h2>
+    <p class="sub r">[동사] + [목적어] + [<span class="semi">준동사</span>]<br>어떤 동사냐에 따라 to-V / 원형 / -ing / p.p.로!</p>
+  </section>
+
+  <section class="slide" data-part="4. 목적격보어">
+    <div class="tag b3 r">① to부정사를 부르는 동사</div>
+    <h2 class="r" style="font-size:clamp(22px,2.7vw,34px);">[동사] + [목적어] + <span class="semi">to + 동사원형</span></h2>
+    <div class="verbset" style="margin-top:14px;">
+      <div class="chip gn r">want <span class="k">원하다</span></div>
+      <div class="chip gn r">ask <span class="k">요청하다</span></div>
+      <div class="chip gn r">tell <span class="k">말하다</span></div>
+      <div class="chip gn r">advise <span class="k">충고하다</span></div>
+      <div class="chip gn r">allow / permit <span class="k">허락하다</span></div>
+      <div class="chip gn r">cause <span class="k">~하게 하다</span></div>
+      <div class="chip gn r">encourage <span class="k">장려하다</span></div>
+      <div class="chip gn r">expect <span class="k">기대하다</span></div>
+      <div class="chip gn r">persuade <span class="k">설득하다</span></div>
+    </div>
+    <p class="ko-line r" style="margin-top:22px;">엄마는 내가 <span class="q">일찍 자기를</span> 원하셨다.</p>
+    <div class="full r">My mom wanted <span style="color:#FFD27A;">me</span> <span style="color:#7CF0A8;">to sleep</span> early.</div>
+    <div class="point r">목적어(me) 다음, '자다'는 <span class="hl">to sleep</span>!</div>
+  </section>
+
+  <section class="slide" data-part="4. 목적격보어">
+    <div class="tag b3 r">② 지각동사 (보거나 듣거나 느끼는 동사)</div>
+    <h2 class="r" style="font-size:clamp(22px,2.7vw,34px);">see·watch·hear·feel·notice<br>+ 목적어 + <span class="semi">동사원형 / -ing</span></h2>
+    <p class="ko-line r" style="margin-top:18px;">나는 그가 무대에서 <span class="q">춤추는 걸</span> 봤다.</p>
+    <div class="full r">I saw <span style="color:#FFD27A;">him</span> <span style="color:#7CF0A8;">dance</span> on the stage.</div>
+    <p class="sub r">진행 중인 느낌을 강조하면 → <span class="semi">-ing</span></p>
+    <div class="full r">I saw <span style="color:#FFD27A;">him</span> <span style="color:#7CF0A8;">dancing</span> on the stage.</div>
+    <div class="point r">지각동사 뒤엔 to ❌ → <span class="hl">동사원형</span> 또는 <span class="hl">-ing</span></div>
+  </section>
+
+  <section class="slide" data-part="4. 목적격보어">
+    <div class="tag b3 r">③ 사역동사 (시키는 동사)</div>
+    <h2 class="r" style="font-size:clamp(22px,2.7vw,34px);">make · have · let<br>+ 목적어 + <span class="semi">동사원형</span></h2>
+    <div class="chunks" style="margin-top:16px;">
+      <div class="ck plain r"><span class="en">The video made <span style="color:var(--obj);">me</span> <span class="semi">laugh</span>.</span><span class="hint">그 영상이 나를 웃게 만들었다</span></div>
+      <div class="ck plain r"><span class="en">My mom made <span style="color:var(--obj);">me</span> <span class="semi">clean</span> my room.</span><span class="hint">엄마가 방 청소를 시켰다</span></div>
+      <div class="ck plain r"><span class="en">My mom let <span style="color:var(--obj);">me</span> <span class="semi">play</span> games.</span><span class="hint">게임하게 해주셨다</span></div>
+    </div>
+    <div class="point r">사역동사 뒤엔 to ❌ → <span class="hl">그냥 동사원형!</span></div>
+  </section>
+
+  <section class="slide" data-part="4. 목적격보어">
+    <div class="tag b3 r">④ 수동이면 p.p.</div>
+    <h2 class="r" style="font-size:clamp(22px,2.7vw,34px);">목적어가 '<span class="semi">당하는</span>' 거라면 → 과거분사(p.p.)</h2>
+    <div class="chunks" style="margin-top:16px;">
+      <div class="ck plain r"><span class="en">I had my hair <span class="semi">cut</span>.</span><span class="hint">나는 머리를 잘랐다 (머리가 '잘림')</span></div>
+      <div class="ck plain r"><span class="en">She got her phone <span class="semi">fixed</span>.</span><span class="hint">폰을 고쳤다 (폰이 '고쳐짐')</span></div>
+    </div>
+    <div class="point r">내 머리·내 폰이 직접 자르거나 고친 게 아니죠? <span class="hl">'당하는' 입장 → p.p.</span></div>
+  </section>
+
+  <!-- 빈칸 도전 2 -->
+  <section class="slide" data-part="4. 목적격보어">
+    <div class="tag b3 r">빈칸 도전 🎯</div>
+    <p class="ko-line r">선생님이 우리에게 교실을 <span class="q">청소하게 시켰다.</span></p>
+    <p class="blankline r">The teacher made us <span class="blank">______</span> the classroom.</p>
+    <p class="think r">💭 made(사역동사) 다음, 목적어 us 뒤에는?</p>
+    <p class="blankline r" style="margin-top:14px;">정답 → <span class="answer">clean</span> <span style="font-size:.6em;color:var(--muted);">(to clean ❌)</span></p>
+    <div class="point r">사역동사 make 뒤엔 <span class="gn">동사원형 clean</span>!</div>
+  </section>
+
+  <section class="slide" data-part="4. 목적격보어">
+    <div class="tag b3 r">연속 드릴 — 목적격보어 모으기</div>
+    <div class="drill-wrap">
+      <div class="drill r"><div class="ko">부모님이 늦게까지 깨어있게 해주셨다.</div><div class="arrow">→</div><div class="en r">My parents let me <span class="k">stay</span> up late.</div></div>
+      <div class="drill r"><div class="ko">누가 문 두드리는 소리를 들었다.</div><div class="arrow">→</div><div class="en r">I heard someone <span class="k">knock</span> on the door.</div></div>
+      <div class="drill r"><div class="ko">코치가 우리를 10바퀴 뛰게 했다.</div><div class="arrow">→</div><div class="en r">The coach had us <span class="k">run</span> 10 laps.</div></div>
+      <div class="drill r"><div class="ko">이 앱은 내가 영어 공부하는 걸 도와준다.</div><div class="arrow">→</div><div class="en r">This app helps me <span class="k">(to) study</span> English.</div></div>
+      <div class="drill r"><div class="ko">선생님은 우리가 마스크 쓰기를 원하셨다.</div><div class="arrow">→</div><div class="en r">The teacher wanted us <span class="k">to wear</span> masks.</div></div>
+      <div class="drill r"><div class="ko">그녀는 자기 고양이가 자고 있는 걸 봤다.</div><div class="arrow">→</div><div class="en r">She watched her cat <span class="k">sleeping</span>.</div></div>
+    </div>
+  </section>
+
+  <!-- ===================== PART 5 : 대동사 ===================== -->
+  <section class="slide" data-part="5. 대동사">
+    <div class="tag r" style="color:#0D9488;background:#DBF4F0;">Point 04</div>
+    <h2 class="r">같은 동사 반복하기 싫을 때<br><span class="conj">do / be / 조동사</span>로 대신!</h2>
+    <p class="sub r">앞에 나온 동사를 똑같이 또 쓰지 않고, 짧게 줄여 말해요.</p>
+  </section>
+
+  <section class="slide" data-part="5. 대동사">
+    <div class="tag r" style="color:#0D9488;background:#DBF4F0;">규칙은 간단!</div>
+    <div class="summary" style="margin-top:18px;">
+      <div class="scard r" style="border-top-color:var(--conj);"><h3 style="color:var(--conj);">일반동사</h3><p>do / does / did</p></div>
+      <div class="scard r" style="border-top-color:var(--conj);"><h3 style="color:var(--conj);">be동사</h3><p>am / is / are<br>was / were</p></div>
+      <div class="scard r" style="border-top-color:var(--conj);"><h3 style="color:var(--conj);">조동사</h3><p>그 조동사 그대로<br>(can, will…)</p></div>
+    </div>
+    <div class="chunks" style="margin-top:18px;">
+      <div class="ck plain r"><span class="en">He studies harder than I <span class="conj">do</span>.</span><span class="hint">do = study (일반동사)</span></div>
+      <div class="ck plain r"><span class="en">She is taller than I <span class="conj">am</span>.</span><span class="hint">am = be동사</span></div>
+    </div>
+  </section>
+
+  <section class="slide" data-part="5. 대동사">
+    <div class="tag r" style="color:#0D9488;background:#DBF4F0;">빈칸 도전 🎯</div>
+    <p class="ko-line r">그녀는 나보다 더 많이 먹는다.</p>
+    <p class="blankline r">She eats more than I <span class="blank">____</span>.</p>
+    <p class="think r">💭 eats(일반동사)를 대신할 대동사는?</p>
+    <p class="blankline r" style="margin-top:14px;">정답 → <span class="answer">do</span></p>
+    <div class="point r">일반동사 → <span class="hl">do/does/did</span>. (be ❌)</div>
+  </section>
+
+  <!-- ===================== PART 6 : 가목적어 it ===================== -->
+  <section class="slide" data-part="6. 가목적어 it">
+    <div class="tag b3 r">한 걸음 더</div>
+    <h2 class="r" style="font-size:clamp(24px,3vw,40px);">make / find / think + <b class="gold">it</b><br>+ 형용사 + <span class="semi">to-V</span></h2>
+    <p class="sub r">목적어로 긴 to부정사가 올 때, 자리에 가짜 목적어 <b class="gold">it</b>을 먼저 두고<br>진짜 목적어(to-V)는 <b>문장 뒤로</b> 보내요.</p>
+  </section>
+
+  <section class="slide" data-part="6. 가목적어 it">
+    <div class="tag b3 r">조립 시연</div>
+    <p class="ko-line r">나는 영어로 <span class="q">말하는 게</span> 어렵다고 느낀다.</p>
+    <div class="chunks">
+      <div class="ck cs r"><span class="en">I</span><span class="role">주어</span></div>
+      <div class="ck cv r"><span class="en">find</span><span class="role">동사</span></div>
+      <div class="ck cc r"><span class="en">it</span><span class="role">가목적어</span><span class="hint">(가짜) it</span></div>
+      <div class="ck cc r"><span class="en">hard</span><span class="role">보어</span><span class="hint">어려운</span></div>
+      <div class="ck cg r"><span class="en">to speak in English</span><span class="role">진목적어</span><span class="hint">영어로 말하기</span></div>
+    </div>
+    <div class="full r">I find <b style="color:#FFD27A;">it</b> hard to speak in English.</div>
+    <div class="point r"><span class="hl">it</span>은 해석하지 않아요! 진짜 뜻은 뒤의 <span class="gn">to speak…</span></div>
+  </section>
+
+  <section class="slide" data-part="6. 가목적어 it">
+    <div class="tag b3 r">한 개 더!</div>
+    <p class="ko-line r">스마트폰은 <span class="q">어디서든 공부하는 걸</span> 가능하게 만들었다.</p>
+    <div class="full r" style="margin-top:20px;">The smartphone made <b style="color:#FFD27A;">it</b> possible to study anywhere.</div>
+    <div class="point r">made + <span class="hl">it</span> + possible + <span class="gn">to study anywhere</span></div>
+  </section>
+
+  <!-- ===================== PART 7 : 종합 드릴 ===================== -->
+  <section class="slide" data-part="7. 종합 드릴">
+    <div class="tag r">종합 드릴 🔥</div>
+    <h2 class="r" style="font-size:clamp(24px,3vw,38px);">배운 거 한 번에 — 리듬 타기!</h2>
+    <p class="sub r">한글을 먼저 읽고, 클릭하면 영작이 나와요.</p>
+  </section>
+
+  <section class="slide" data-part="7. 종합 드릴">
+    <div class="tag r">종합 드릴 🔥</div>
+    <div class="drill-wrap">
+      <div class="drill r"><div class="ko">나는 게임하려고 컴퓨터를 켰다.</div><div class="arrow">→</div><div class="en r">I turned on my PC <span class="k">to play games</span>.</div></div>
+      <div class="drill r"><div class="ko">그 노래는 슬프게 들린다.</div><div class="arrow">→</div><div class="en r">The song sounds <span class="o">sad</span>.</div></div>
+      <div class="drill r"><div class="ko">엄마가 나한테 설거지를 시켰다.</div><div class="arrow">→</div><div class="en r">My mom made me <span class="k">wash</span> the dishes.</div></div>
+      <div class="drill r"><div class="ko">나는 친구가 우는 걸 봤다.</div><div class="arrow">→</div><div class="en r">I saw my friend <span class="k">crying</span>.</div></div>
+      <div class="drill r"><div class="ko">선생님은 우리가 조용히 하길 원하셨다.</div><div class="arrow">→</div><div class="en r">The teacher wanted us <span class="k">to be</span> quiet.</div></div>
+      <div class="drill r"><div class="ko">그는 나보다 더 빨리 달린다.</div><div class="arrow">→</div><div class="en r">He runs faster than I <span class="v">do</span>.</div></div>
+      <div class="drill r"><div class="ko">나는 일찍 일어나는 게 힘들다고 느낀다.</div><div class="arrow">→</div><div class="en r">I find <span class="o">it</span> hard <span class="k">to wake up</span> early.</div></div>
+    </div>
+  </section>
+
+  <!-- ===================== 마무리 ===================== -->
+  <section class="slide" data-part="마무리">
+    <div class="tag r">오늘은 이거 하나만!</div>
+    <h1 class="r" style="font-size:clamp(30px,4.6vw,60px);">한 절엔 <span class="verb">동사 하나</span>.<br>더 필요하면 <span class="semi">준동사</span>로 변신!</h1>
+    <div class="summary r" style="margin-top:30px;">
+      <div class="scard"><h3>to부정사</h3><p>to + 동사원형<br><small style="color:var(--muted)">to play, to study</small></p></div>
+      <div class="scard"><h3>동명사·분사</h3><p>동사 + ing<br><small style="color:var(--muted)">playing, crying</small></p></div>
+      <div class="scard"><h3>과거분사</h3><p>동사 + p.p.<br><small style="color:var(--muted)">cut, fixed</small></p></div>
+    </div>
+    <p class="sub r" style="margin-top:26px;">수고했어요! 다음 영상에서 또 만나요 👋 <b>— 영핏영어 지나티처</b></p>
+  </section>
+
+</div>
+
+<button class="prev" id="prevBtn">← 이전</button>
+<div class="foot">
+  <div class="bar"><i id="barfill"></i></div>
+  <div class="hint">클릭 / <b>→</b> 다음 · <b>←</b> 이전</div>
+</div>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var si = 0, ri = 0;
+  var partpill = document.getElementById('partpill');
+  var barfill = document.getElementById('barfill');
+
+  function reveals(slide){ return Array.prototype.slice.call(slide.querySelectorAll('.r')); }
+
+  function paint(){
+    partpill.textContent = slides[si].getAttribute('data-part') || '';
+    // 진행률: 슬라이드 진행 + 현재 슬라이드 내부 reveal 비율
+    var rs = reveals(slides[si]);
+    var inner = rs.length ? (ri/rs.length) : 1;
+    var pct = ((si + inner) / slides.length) * 100;
+    barfill.style.width = pct.toFixed(1) + '%';
+  }
+
+  function showSlide(i, showAll){
+    for(var k=0;k<slides.length;k++){ slides[k].classList.toggle('active', k===i); }
+    var rs = reveals(slides[i]);
+    if(showAll){ for(var j=0;j<rs.length;j++) rs[j].classList.add('on'); ri = rs.length; }
+    else { for(var j2=0;j2<rs.length;j2++) rs[j2].classList.remove('on'); ri = 0; }
+    si = i;
+    window.scrollTo(0,0);
+    paint();
+  }
+
+  function next(){
+    var rs = reveals(slides[si]);
+    if(ri < rs.length){ rs[ri].classList.add('on'); ri++; paint(); }
+    else if(si < slides.length-1){ showSlide(si+1, false); }
+  }
+  function prev(){
+    var rs = reveals(slides[si]);
+    if(ri > 0){ ri--; rs[ri].classList.remove('on'); paint(); }
+    else if(si > 0){ showSlide(si-1, true); }
+  }
+
+  // 첫 화면
+  showSlide(0, false);
+
+  document.body.addEventListener('click', function(e){
+    if(e.target && e.target.id === 'prevBtn') return;
+    next();
+  });
+  document.getElementById('prevBtn').addEventListener('click', function(e){
+    e.stopPropagation(); prev();
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key==='ArrowRight' || e.key===' ' || e.key==='Enter' || e.key==='PageDown'){ e.preventDefault(); next(); }
+    else if(e.key==='ArrowLeft' || e.key==='PageUp' || e.key==='Backspace'){ e.preventDefault(); prev(); }
+    else if(e.key==='Home'){ e.preventDefault(); showSlide(0,false); }
+    else if(e.key==='End'){ e.preventDefault(); showSlide(slides.length-1,true); }
+  });
+})();
+</script>
+</body>
+</html>
